@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}页面未找到 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-code">404</div>
+    <h1 class="error-message">页面未找到</h1>
+    <p class="error-description">
+        抱歉，您访问的页面不存在或已被移除。<br>
+        请检查您输入的网址是否正确，或返回首页继续浏览。
+    </p>
+    <div class="mt-4">
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+            <i class="fa fa-home"></i> 返回首页
+        </a>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary ms-2">
+            <i class="fa fa-arrow-left"></i> 返回上一页
+        </a>
+    </div>
+</div>
+{% endblock %}

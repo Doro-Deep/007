@@ -1,0 +1,20 @@
+# 高校宿舍管理系统依赖包
+# 安装命令：pip install -r requirements.txt
+
+# Flask 核心框架
+Flask==3.0.0
+
+# Flask 扩展
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Migrate==4.0.5
+
+# MySQL 数据库驱动
+PyMySQL==1.1.0
+cryptography==41.0.7
+
+# 其他工具
+Werkzeug==3.0.1
+WTForms==3.1.1
+python-dateutil==2.8.2

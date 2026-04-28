@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}申请调换宿舍 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header">
+        <h1><i class="fa fa-exchange"></i> 申请调换宿舍</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('student.room_changes') }}">调换申请</a></li>
+                <li class="breadcrumb-item active" aria-current="page">申请调换</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle"></i> 请仔细阅读以下注意事项：
+        <ul class="mb-0 mt-2">
+            <li>申请调换宿舍需要管理员审核通过后方可生效</li>
+            <li>请确保目标宿舍有空余床位</li>
+            <li>男生只能申请男生宿舍或混合宿舍</li>
+            <li>女生只能申请女生宿舍或混合宿舍</li>
+        </ul>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-home"></i> 当前宿舍信息
+                </div>
+                <div class="card-body">
+                    {% if current_check_in %}
+                        <div class="detail-item">
+                            <span class="label">楼栋：</span>
+                            <span class="value">{{ current_check_in.dormitory.building.building_name }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">宿舍号：</span>
+                            <span class="value">{{ current_check_in.dormitory.dormitory_no }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">房间类型：</span>
+                            <span class="value">{{ current_check_in.dormitory.room_type }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">住宿费用：</span>
+                            <span class="value">¥{{ current_check_in.dormitory.price_per_month }} / 月</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">入住日期：</span>
+                            <span class="value">{{ current_check_in.check_in_date }}</span>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <p class="mb-0">您还未办理入住</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-edit"></i> 填写调换申请
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('student.room_change_apply') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="form-group">
+                            {{ form.target_dormitory_id.label(class="form-label required") }}
+                            {{ form.target_dormitory_id(class="form-select") }}
+                            {% for error in form.target_dormitory_id.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                            <small class="text-muted">
+                                <i class="fa fa-info-circle"></i> 仅显示有空余床位的宿舍
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form.reason.label(class="form-label required") }}
+                            {{ form.reason(class="form-control", rows=4, placeholder="请详细说明调换宿舍的原因，例如：作息时间不同、与室友相处问题、身体原因等") }}
+                            {% for error in form.reason.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                            <small class="text-muted">
+                                <i class="fa fa-info-circle"></i> 请详细说明原因，以便管理员审核
+                            </small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="{{ url_for('student.room_changes') }}" class="btn btn-secondary me-2">
+                                <i class="fa fa-arrow-left"></i> 返回
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
