@@ -51,6 +51,10 @@ class User(db.Model, UserMixin):
         """判断是否是管理员"""
         return self.role == 'admin'
     
+    def is_student(self):
+        """判断是否是学生"""
+        return self.role == 'student'
+    
     def is_active(self):
         """判断用户是否激活"""
         return self.status == 1
