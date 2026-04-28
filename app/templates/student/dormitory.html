@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}我的宿舍 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header">
+        <h1><i class="fa fa-home"></i> 我的宿舍</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">我的宿舍</li>
+            </ol>
+        </nav>
+    </div>
+    
+    {% if current_check_in %}
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-home"></i> 宿舍信息
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-item">
+                            <span class="label">楼栋：</span>
+                            <span class="value">{{ current_check_in.dormitory.building.building_name }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">宿舍号：</span>
+                            <span class="value">{{ current_check_in.dormitory.dormitory_no }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">房间类型：</span>
+                            <span class="value">{{ current_check_in.dormitory.room_type }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">床位号：</span>
+                            <span class="value">{{ current_check_in.bed_no }} 号床</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">住宿费用：</span>
+                            <span class="value">¥{{ current_check_in.dormitory.price_per_month }} / 月</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">房间设施：</span>
+                            <span class="value">{{ current_check_in.dormitory.facilities or '无' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">入住日期：</span>
+                            <span class="value">{{ current_check_in.check_in_date }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa fa-users"></i> 室友信息
+                        <span class="badge bg-secondary float-end">
+                            {{ roommates|length + 1 }} / {{ current_check_in.dormitory.total_beds }} 人
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        {% if roommates %}
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>床位</th>
+                                            <th>姓名</th>
+                                            <th>学号</th>
+                                            <th>班级</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="table-primary">
+                                            <td>{{ current_check_in.bed_no }} 号床</td>
+                                            <td><strong>{{ student.name }}（我）</strong></td>
+                                            <td>{{ student.student_id }}</td>
+                                            <td>{{ student.class_name }}</td>
+                                        </tr>
+                                        {% for roommate in roommates %}
+                                            <tr>
+                                                <td>{{ roommate.bed_no }} 号床</td>
+                                                <td>{{ roommate.student.name }}</td>
+                                                <td>{{ roommate.student.student_id }}</td>
+                                                <td>{{ roommate.student.class_name }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fa fa-users" style="font-size: 3rem; color: #adb5bd;"></i>
+                                <p class="text-muted mt-3 mb-0">您目前是单间入住</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <i class="fa fa-cog"></i> 快捷操作
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('student.room_change_apply') }}" class="btn btn-outline-primary">
+                                <i class="fa fa-exchange"></i> 申请调换宿舍
+                            </a>
+                            <a href="{{ url_for('student.repair_apply') }}" class="btn btn-outline-warning">
+                                <i class="fa fa-wrench"></i> 提交报修申请
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-history"></i> 宿舍报修记录
+            </div>
+            <div class="card-body">
+                {% if repairs %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>报修类型</th>
+                                    <th>问题描述</th>
+                                    <th>申请人</th>
+                                    <th>状态</th>
+                                    <th>申请时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for repair in repairs %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ repair.repair_type }}</td>
+                                        <td>{{ repair.description[:50] }}{% if repair.description|length > 50 %}...{% endif %}</td>
+                                        <td>
+                                            {% if repair.student_id == student.id %}
+                                                <span class="badge bg-primary">我</span>
+                                            {% else %}
+                                                {{ repair.student.name }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if repair.status == '待处理' %}
+                                                <span class="badge bg-warning">{{ repair.status }}</span>
+                                            {% elif repair.status == '处理中' %}
+                                                <span class="badge bg-info">{{ repair.status }}</span>
+                                            {% elif repair.status == '已完成' %}
+                                                <span class="badge bg-success">{{ repair.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ repair.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ repair.apply_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fa fa-wrench" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-0">本宿舍暂无报修记录</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fa fa-home" style="font-size: 5rem; color: #adb5bd;"></i>
+                <h3 class="mt-4 text-muted">您还未办理入住</h3>
+                <p class="text-muted">请联系管理员办理入住手续</p>
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-primary mt-3">
+                    <i class="fa fa-user"></i> 查看个人信息
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

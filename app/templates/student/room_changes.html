@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}调换申请记录 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fa fa-exchange"></i> 调换申请记录</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">调换申请</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('student.room_change_apply') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 申请调换
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-list"></i> 申请记录
+            <span class="badge bg-secondary float-end">{{ room_changes|length }} 条记录</span>
+        </div>
+        <div class="card-body">
+            {% if room_changes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>申请日期</th>
+                                <th>原宿舍</th>
+                                <th>目标宿舍</th>
+                                <th>调换原因</th>
+                                <th>审核状态</th>
+                                <th>审核日期</th>
+                                <th>审核意见</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room_change in room_changes %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ room_change.apply_date }}</td>
+                                    <td>
+                                        {{ room_change.original_dormitory.building.building_name }} - 
+                                        {{ room_change.original_dormitory.dormitory_no }}
+                                    </td>
+                                    <td>
+                                        {{ room_change.target_dormitory.building.building_name }} - 
+                                        {{ room_change.target_dormitory.dormitory_no }}
+                                    </td>
+                                    <td>
+                                        {{ room_change.reason[:30 }}{% if room_change.reason|length > 30 %}...{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if room_change.status == '待审核' %}
+                                            <span class="badge bg-warning">{{ room_change.status }}</span>
+                                        {% elif room_change.status == '已同意' %}
+                                            <span class="badge bg-success">{{ room_change.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ room_change.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if room_change.approve_date %}
+                                            {{ room_change.approve_date }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if room_change.admin_comment %}
+                                            {{ room_change.admin_comment[:30] }}{% if room_change.admin_comment|length > 30 %}...{% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa fa-exchange"></i>
+                    <p>暂无调换申请记录</p>
+                    <p class="small">点击上方"申请调换"按钮开始申请</p>
+                    <a href="{{ url_for('student.room_change_apply') }}" class="btn btn-primary mt-3">
+                        <i class="fa fa-plus"></i> 申请调换
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

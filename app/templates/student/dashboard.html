@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header">
+        <h1><i class="fa fa-dashboard"></i> 欢迎，{{ student.name }}</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">仪表盘</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <!-- 个人信息卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-user"></i> 个人信息
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <i class="fa fa-user-circle" style="font-size: 5rem; color: #667eea;"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="detail-item">
+                                <span class="label">学号：</span>
+                                <span class="value">{{ student.student_id }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">姓名：</span>
+                                <span class="value">{{ student.name }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">班级：</span>
+                                <span class="value">{{ student.class_name }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">专业：</span>
+                                <span class="value">{{ student.major }}</span>
+                            </div>
+                            <a href="{{ url_for('auth.profile') }}" class="btn btn-outline-primary btn-sm mt-2">
+                                <i class="fa fa-edit"></i> 查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-home"></i> 宿舍信息
+                </div>
+                <div class="card-body">
+                    {% if current_check_in %}
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <i class="fa fa-home" style="font-size: 5rem; color: #28a745;"></i>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="detail-item">
+                                    <span class="label">楼栋：</span>
+                                    <span class="value">{{ current_check_in.dormitory.building.building_name }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">宿舍号：</span>
+                                    <span class="value">{{ current_check_in.dormitory.dormitory_no }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">房间类型：</span>
+                                    <span class="value">{{ current_check_in.dormitory.room_type }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">入住日期：</span>
+                                    <span class="value">{{ current_check_in.check_in_date }}</span>
+                                </div>
+                                <a href="{{ url_for('student.dormitory') }}" class="btn btn-outline-success btn-sm mt-2">
+                                    <i class="fa fa-eye"></i> 查看详情
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fa fa-home" style="font-size: 5rem; color: #adb5bd;"></i>
+                            <p class="text-muted mt-3">您还未办理入住</p>
+                            <p class="small text-muted">请联系管理员办理入住手续</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 待处理事项 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-exchange"></i> 调换申请
+                    <span class="badge bg-{{ 'warning' if pending_room_changes > 0 else 'secondary' }} float-end">
+                        {{ pending_room_changes }} 条待审核
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-center mb-0">
+                        <a href="{{ url_for('student.room_changes') }}" class="btn btn-outline-primary">
+                            <i class="fa fa-list"></i> 查看申请
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-wrench"></i> 报修进度
+                    <span class="badge bg-{{ 'danger' if pending_repairs > 0 else 'secondary' }} float-end">
+                        {{ pending_repairs }} 条处理中
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-center mb-0">
+                        <a href="{{ url_for('student.repair_apply') }}" class="btn btn-outline-warning me-1">
+                            <i class="fa fa-plus"></i> 提交报修
+                        </a>
+                        <a href="{{ url_for('student.repairs') }}" class="btn btn-outline-secondary">
+                            <i class="fa fa-list"></i> 查看记录
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-money"></i> 费用提醒
+                    <span class="badge bg-{{ 'info' if unpaid_fees > 0 else 'secondary' }} float-end">
+                        {{ unpaid_fees }} 项未缴费
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-center mb-0">
+                        <a href="{{ url_for('student.fees') }}" class="btn btn-outline-info">
+                            <i class="fa fa-list"></i> 查看费用
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近记录 -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-wrench"></i> 最近报修记录
+                </div>
+                <div class="card-body">
+                    {% if recent_repairs %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>类型</th>
+                                        <th>状态</th>
+                                        <th>申请时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for repair in recent_repairs %}
+                                        <tr>
+                                            <td class="small">{{ repair.repair_type }}</td>
+                                            <td class="small">
+                                                {% if repair.status == '待处理' %}
+                                                    <span class="badge bg-warning">{{ repair.status }}</span>
+                                                {% elif repair.status == '处理中' %}
+                                                    <span class="badge bg-info">{{ repair.status }}</span>
+                                                {% elif repair.status == '已完成' %}
+                                                    <span class="badge bg-success">{{ repair.status }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ repair.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="small">{{ repair.apply_time.strftime('%Y-%m-%d') }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <p class="mb-0">暂无报修记录</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-money"></i> 最近费用记录
+                </div>
+                <div class="card-body">
+                    {% if recent_fees %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>类型</th>
+                                        <th>金额</th>
+                                        <th>月份</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fee in recent_fees %}
+                                        <tr>
+                                            <td class="small">{{ fee.fee_type }}</td>
+                                            <td class="small">¥{{ fee.amount }}</td>
+                                            <td class="small">{{ fee.billing_month.strftime('%Y-%m') }}</td>
+                                            <td class="small">
+                                                {% if fee.status == '已缴费' %}
+                                                    <span class="badge bg-success">{{ fee.status }}</span>
+                                                {% elif fee.status == '未缴费' %}
+                                                    <span class="badge bg-warning">{{ fee.status }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">{{ fee.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <p class="mb-0">暂无费用记录</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
