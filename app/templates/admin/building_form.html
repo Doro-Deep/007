@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header">
+        <h1><i class="fa fa-building"></i> {{ title }}</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.buildings') }}">楼栋管理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-edit"></i> 楼栋信息
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.building_name.label(class="form-label required") }}
+                                    {{ form.building_name(class="form-control", placeholder="如：1号楼") }}
+                                    {% for error in form.building_name.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.building_type.label(class="form-label required") }}
+                                    {{ form.building_type(class="form-select") }}
+                                    {% for error in form.building_type.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.total_floors.label(class="form-label required") }}
+                                    {{ form.total_floors(class="form-control", placeholder="如：6") }}
+                                    {% for error in form.total_floors.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.rooms_per_floor.label(class="form-label required") }}
+                                    {{ form.rooms_per_floor(class="form-control", placeholder="如：20") }}
+                                    {% for error in form.rooms_per_floor.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows=3, placeholder="请输入楼栋描述（选填）") }}
+                            {% for error in form.description.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.manager_name.label(class="form-label") }}
+                                    {{ form.manager_name(class="form-control", placeholder="请输入楼管姓名（选填）") }}
+                                    {% for error in form.manager_name.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form.manager_phone.label(class="form-label") }}
+                                    {{ form.manager_phone(class="form-control", placeholder="请输入楼管电话（选填）") }}
+                                    {% for error in form.manager_phone.errors %}
+                                        <span class="text-danger small">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="{{ url_for('admin.buildings') }}" class="btn btn-secondary me-2">
+                                <i class="fa fa-arrow-left"></i> 返回
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

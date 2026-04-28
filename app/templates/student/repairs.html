@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}报修管理 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fa fa-wrench"></i> 报修管理</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">报修管理</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('student.repair_apply') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 提交报修
+        </a>
+    </div>
+    
+    <!-- 筛选表单 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('student.repairs') }}" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label">处理状态</label>
+                    <select name="status" class="form-select">
+                        <option value="">全部</option>
+                        <option value="待处理" {% if status == '待处理' %}selected{% endif %}>待处理</option>
+                        <option value="处理中" {% if status == '处理中' %}selected{% endif %}>处理中</option>
+                        <option value="已完成" {% if status == '已完成' %}selected{% endif %}>已完成</option>
+                        <option value="已取消" {% if status == '已取消' %}selected{% endif %}>已取消</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search"></i> 查询
+                    </button>
+                    <a href="{{ url_for('student.repairs') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-refresh"></i> 重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 报修列表 -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-list"></i> 报修记录
+            <span class="badge bg-secondary float-end">{{ repairs|length }} 条记录</span>
+        </div>
+        <div class="card-body">
+            {% if repairs %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>报修类型</th>
+                                <th>问题描述</th>
+                                <th>联系电话</th>
+                                <th>申请时间</th>
+                                <th>处理状态</th>
+                                <th>维修人员</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for repair in repairs %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        {% if repair.repair_type == '水电维修' %}
+                                            <span class="badge bg-info">{{ repair.repair_type }}</span>
+                                        {% elif repair.repair_type == '家具维修' %}
+                                            <span class="badge bg-warning">{{ repair.repair_type }}</span>
+                                        {% elif repair.repair_type == '门窗维修' %}
+                                            <span class="badge bg-primary">{{ repair.repair_type }}</span>
+                                        {% elif repair.repair_type == '网络维修' %}
+                                            <span class="badge bg-success">{{ repair.repair_type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ repair.repair_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ repair.description[:30] }}{% if repair.description|length > 30 %}...{% endif %}
+                                    </td>
+                                    <td>{{ repair.contact_phone }}</td>
+                                    <td>{{ repair.apply_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if repair.status == '待处理' %}
+                                            <span class="badge bg-warning">{{ repair.status }}</span>
+                                        {% elif repair.status == '处理中' %}
+                                            <span class="badge bg-info">{{ repair.status }}</span>
+                                        {% elif repair.status == '已完成' %}
+                                            <span class="badge bg-success">{{ repair.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ repair.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if repair.handler_name %}
+                                            {{ repair.handler_name }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('student.repair_detail', id=repair.id) }}" 
+                                               class="btn btn-outline-primary" title="查看详情">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            {% if repair.status == '待处理' %}
+                                                <a href="{{ url_for('student.repair_cancel', id=repair.id) }}" 
+                                                   class="btn btn-outline-danger confirm-action" 
+                                                   title="取消报修"
+                                                   data-message="确定要取消此报修申请吗？">
+                                                    <i class="fa fa-times"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa fa-wrench"></i>
+                    <p>暂无报修记录</p>
+                    <p class="small">点击上方"提交报修"按钮申请报修</p>
+                    <a href="{{ url_for('student.repair_apply') }}" class="btn btn-primary mt-3">
+                        <i class="fa fa-plus"></i> 提交报修
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

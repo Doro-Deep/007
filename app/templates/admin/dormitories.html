@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}宿舍管理 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fa fa-home"></i> 宿舍管理</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">宿舍管理</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('admin.dormitory_add') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 添加宿舍
+        </a>
+    </div>
+    
+    <!-- 筛选表单 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin.dormitories') }}" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label">楼栋</label>
+                    <select name="building_id" class="form-select">
+                        <option value="">全部楼栋</option>
+                        {% for building in buildings %}
+                            <option value="{{ building.id }}" {% if building_id == building.id %}selected{% endif %}>
+                                {{ building.building_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label">楼层</label>
+                    <input type="number" name="floor" class="form-control" placeholder="楼层" 
+                           value="{{ floor if floor else '' }}">
+                </div>
+                <div class="col-auto">
+                    <label class="form-label">状态</label>
+                    <select name="status" class="form-select">
+                        <option value="">全部</option>
+                        <option value="1" {% if status == '1' %}selected{% endif %}>可用</option>
+                        <option value="0" {% if status == '0' %}selected{% endif %}>停用</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search"></i> 查询
+                    </button>
+                    <a href="{{ url_for('admin.dormitories') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-refresh"></i> 重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 宿舍列表 -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-list"></i> 宿舍列表
+            <span class="badge bg-secondary float-end">{{ dormitories|length }} 条记录</span>
+        </div>
+        <div class="card-body">
+            {% if dormitories %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>宿舍编号</th>
+                                <th>所属楼栋</th>
+                                <th>楼层</th>
+                                <th>房间类型</th>
+                                <th>床位</th>
+                                <th>月租</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dormitory in dormitories %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.dormitory_detail', id=dormitory.id) }}">
+                                            <strong>{{ dormitory.dormitory_no }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>{{ dormitory.building.building_name }}</td>
+                                    <td>{{ dormitory.floor }} 层</td>
+                                    <td>{{ dormitory.room_type }}</td>
+                                    <td>
+                                        {{ dormitory.occupied_beds }} / {{ dormitory.total_beds }}
+                                        <div class="progress mt-1" style="height: 5px;">
+                                            {% set percent = (dormitory.occupied_beds / dormitory.total_beds * 100) | round %}
+                                            <div class="progress-bar 
+                                                {% if percent >= 100 %}bg-danger{% elif percent >= 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                 style="width: {{ percent }}%;">
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>¥{{ dormitory.price_per_month }}</td>
+                                    <td>
+                                        {% if dormitory.status == 1 %}
+                                            {% if dormitory.is_available() %}
+                                                <span class="badge bg-success">可用</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">已满</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="badge bg-secondary">停用</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('admin.dormitory_detail', id=dormitory.id) }}" 
+                                               class="btn btn-outline-primary" title="查看详情">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('admin.dormitory_edit', id=dormitory.id) }}" 
+                                               class="btn btn-outline-info" title="编辑">
+                                                <i class="fa fa-pencil"></i>
+                                            </a>
+                                            {% if dormitory.status == 1 and dormitory.occupied_beds == 0 %}
+                                                <a href="{{ url_for('admin.dormitory_delete', id=dormitory.id) }}" 
+                                                   class="btn btn-outline-danger confirm-delete" title="停用">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa fa-home"></i>
+                    <p>暂无宿舍数据</p>
+                    <p class="small">点击上方"添加宿舍"按钮开始添加</p>
+                    <a href="{{ url_for('admin.dormitory_add') }}" class="btn btn-primary mt-3">
+                        <i class="fa fa-plus"></i> 添加宿舍
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

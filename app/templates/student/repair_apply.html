@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}提交报修申请 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header">
+        <h1><i class="fa fa-wrench"></i> 提交报修申请</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('student.repairs') }}">报修管理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">提交报修</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle"></i> 提交报修申请后，管理员会尽快安排维修人员上门处理
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-edit"></i> 报修信息
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('student.repair_apply') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        {% if current_check_in %}
+                            <div class="row mb-4 p-3 bg-light rounded">
+                                <div class="col-md-6">
+                                    <div class="detail-item">
+                                        <span class="label">报修宿舍：</span>
+                                        <span class="value">
+                                            <strong>{{ current_check_in.dormitory.building.building_name }} - {{ current_check_in.dormitory.dormitory_no }}</strong>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-item">
+                                        <span class="label">房间类型：</span>
+                                        <span class="value">{{ current_check_in.dormitory.room_type }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="form-group">
+                            {{ form.repair_type.label(class="form-label required") }}
+                            {{ form.repair_type(class="form-select") }}
+                            {% for error in form.repair_type.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form.description.label(class="form-label required") }}
+                            {{ form.description(class="form-control", rows=4, placeholder="请详细描述需要维修的问题，例如：水龙头漏水、电灯不亮、门锁损坏等。请尽量描述清楚，方便维修人员准备工具和材料。") }}
+                            {% for error in form.description.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                            <small class="text-muted">
+                                <i class="fa fa-info-circle"></i> 请详细描述问题，以便维修人员准备工具
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            {{ form.contact_phone.label(class="form-label required") }}
+                            {{ form.contact_phone(class="form-control", placeholder="请输入联系电话，方便维修人员联系您") }}
+                            {% for error in form.contact_phone.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                            {% endfor %}
+                            <small class="text-muted">
+                                <i class="fa fa-info-circle"></i> 请保持电话畅通，维修人员会联系您
+                            </small>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="fa fa-exclamation-triangle"></i> 注意事项：
+                            <ul class="mb-0 mt-2">
+                                <li>维修人员上门时，请留人配合</li>
+                                <li>如需更换零部件，可能需要支付相应费用</li>
+                                <li>维修完成后，请及时确认维修质量</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="{{ url_for('student.repairs') }}" class="btn btn-secondary me-2">
+                                <i class="fa fa-arrow-left"></i> 返回
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

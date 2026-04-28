@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}费用查询 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fa fa-money"></i> 费用查询</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">费用查询</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- 欠费统计 -->
+    {% if unpaid_count > 0 %}
+        <div class="alert alert-warning">
+            <i class="fa fa-exclamation-triangle"></i> 
+            您有 <strong>{{ unpaid_count }}</strong> 项费用待缴纳，合计：<strong>¥{{ unpaid_amount }}</strong>
+            <br><small class="text-muted">请及时缴纳费用，以免影响您的正常住宿</small>
+        </div>
+    {% endif %}
+    
+    <!-- 筛选表单 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('student.fees') }}" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label">费用类型</label>
+                    <select name="fee_type" class="form-select">
+                        <option value="">全部</option>
+                        <option value="住宿费" {% if fee_type == '住宿费' %}selected{% endif %}>住宿费</option>
+                        <option value="水电费" {% if fee_type == '水电费' %}selected{% endif %}>水电费</option>
+                        <option value="维修费" {% if fee_type == '维修费' %}selected{% endif %}>维修费</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label class="form-label">缴费状态</label>
+                    <select name="status" class="form-select">
+                        <option value="">全部</option>
+                        <option value="已缴费" {% if status == '已缴费' %}selected{% endif %}>已缴费</option>
+                        <option value="未缴费" {% if status == '未缴费' %}selected{% endif %}>未缴费</option>
+                        <option value="已逾期" {% if status == '已逾期' %}selected{% endif %}>已逾期</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search"></i> 查询
+                    </button>
+                    <a href="{{ url_for('student.fees') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-refresh"></i> 重置
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 费用列表 -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-list"></i> 费用记录
+            <span class="badge bg-secondary float-end">{{ fees|length }} 条记录</span>
+        </div>
+        <div class="card-body">
+            {% if fees %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>计费月份</th>
+                                <th>费用类型</th>
+                                <th>金额</th>
+                                <th>截止日期</th>
+                                <th>缴费日期</th>
+                                <th>缴费方式</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fee in fees %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ fee.billing_month.strftime('%Y-%m') }}</td>
+                                    <td>
+                                        {% if fee.fee_type == '住宿费' %}
+                                            <span class="badge bg-info">{{ fee.fee_type }}</span>
+                                        {% elif fee.fee_type == '水电费' %}
+                                            <span class="badge bg-warning">{{ fee.fee_type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ fee.fee_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>¥{{ fee.amount }}</strong></td>
+                                    <td>{{ fee.due_date }}</td>
+                                    <td>
+                                        {% if fee.payment_date %}
+                                            {{ fee.payment_date }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if fee.payment_method %}
+                                            {{ fee.payment_method }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if fee.status == '已缴费' %}
+                                            <span class="badge bg-success">{{ fee.status }}</span>
+                                        {% elif fee.status == '未缴费' %}
+                                            <span class="badge bg-warning">{{ fee.status }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ fee.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('student.fee_detail', id=fee.id) }}" 
+                                           class="btn btn-outline-primary btn-sm" title="查看详情">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa fa-money"></i>
+                    <p>暂无费用记录</p>
+                    <p class="small">请尝试调整筛选条件</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

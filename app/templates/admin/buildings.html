@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}楼栋管理 - 高校宿舍管理系统{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="fa fa-building"></i> 楼栋管理</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">楼栋管理</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('admin.building_add') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> 添加楼栋
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <i class="fa fa-list"></i> 楼栋列表
+            <span class="badge bg-secondary float-end">{{ buildings|length }} 条记录</span>
+        </div>
+        <div class="card-body">
+            {% if buildings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>楼栋名称</th>
+                                <th>楼栋类型</th>
+                                <th>总楼层</th>
+                                <th>每层房间</th>
+                                <th>楼管</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for building in buildings %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.dormitories', building_id=building.id) }}">
+                                            <strong>{{ building.building_name }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if building.building_type == '男生宿舍' %}
+                                            <span class="badge bg-info">{{ building.building_type }}</span>
+                                        {% elif building.building_type == '女生宿舍' %}
+                                            <span class="badge bg-danger">{{ building.building_type }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ building.building_type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ building.total_floors }} 层</td>
+                                    <td>{{ building.rooms_per_floor }} 间</td>
+                                    <td>
+                                        {% if building.manager_name %}
+                                            {{ building.manager_name }}
+                                            {% if building.manager_phone %}
+                                                <br><small class="text-muted">{{ building.manager_phone }}</small>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if building.status == 1 %}
+                                            <span class="badge bg-success">使用中</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">已停用</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('admin.dormitories', building_id=building.id) }}" 
+                                               class="btn btn-outline-primary" title="查看宿舍">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('admin.building_edit', id=building.id) }}" 
+                                               class="btn btn-outline-info" title="编辑">
+                                                <i class="fa fa-pencil"></i>
+                                            </a>
+                                            {% if building.status == 1 %}
+                                                <a href="{{ url_for('admin.building_delete', id=building.id) }}" 
+                                                   class="btn btn-outline-danger confirm-delete" title="停用">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fa fa-building"></i>
+                    <p>暂无楼栋数据</p>
+                    <p class="small">点击上方"添加楼栋"按钮开始添加</p>
+                    <a href="{{ url_for('admin.building_add') }}" class="btn btn-primary mt-3">
+                        <i class="fa fa-plus"></i> 添加楼栋
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
